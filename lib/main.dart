@@ -98,100 +98,96 @@ class _ColorMixerScreenState extends State<ColorMixerScreen> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(22),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 620),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Mix your own digital paint',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: const Color(0xFF152238),
-                          fontWeight: FontWeight.w900,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Move the RGB sliders and watch the color update instantly.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: const Color(0xFF5A6475),
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  const SizedBox(height: 26),
-                  Center(
-                    child: ColorCircle(
-                      color: _currentColor,
-                      hexCode: _hexCode,
-                      red: _red,
-                      green: _green,
-                      blue: _blue,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 720;
+            final compact = constraints.maxHeight < 650 || !isWide;
+            final showPresets = constraints.maxHeight >= 680;
+            final circleSize = isWide
+                ? (constraints.maxHeight * 0.42).clamp(170.0, 230.0)
+                : (constraints.maxHeight * 0.24).clamp(130.0, 180.0);
+
+            final preview = Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ColorCircle(
+                  color: _currentColor,
+                  hexCode: _hexCode,
+                  red: _red,
+                  green: _green,
+                  blue: _blue,
+                  diameter: circleSize,
+                  showChannelPills: isWide,
+                ),
+                SizedBox(height: compact ? 10 : 16),
+                _InfoStrip(
+                  color: _currentColor,
+                  hexCode: _hexCode,
+                  contrastMessage: _contrastMessage,
+                  compact: compact,
+                ),
+              ],
+            );
+
+            final controls = Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ColorValueChanger(
+                  label: 'Red',
+                  value: _red,
+                  color: Colors.red,
+                  icon: Icons.local_fire_department_rounded,
+                  compact: compact,
+                  onChanged: _onRedChanged,
+                ),
+                SizedBox(height: compact ? 6 : 12),
+                ColorValueChanger(
+                  label: 'Green',
+                  value: _green,
+                  color: Colors.green,
+                  icon: Icons.eco_rounded,
+                  compact: compact,
+                  onChanged: _onGreenChanged,
+                ),
+                SizedBox(height: compact ? 6 : 12),
+                ColorValueChanger(
+                  label: 'Blue',
+                  value: _blue,
+                  color: Colors.blue,
+                  icon: Icons.water_drop_rounded,
+                  compact: compact,
+                  onChanged: _onBlueChanged,
+                ),
+                SizedBox(height: compact ? 10 : 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _randomizeColor,
+                        icon: const Icon(Icons.auto_awesome_rounded),
+                        label: const Text('Surprise'),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  _InfoStrip(
-                    color: _currentColor,
-                    hexCode: _hexCode,
-                    contrastMessage: _contrastMessage,
-                  ),
-                  const SizedBox(height: 20),
-                  ColorValueChanger(
-                    label: 'Red',
-                    value: _red,
-                    color: Colors.red,
-                    icon: Icons.local_fire_department_rounded,
-                    onChanged: _onRedChanged,
-                  ),
-                  const SizedBox(height: 12),
-                  ColorValueChanger(
-                    label: 'Green',
-                    value: _green,
-                    color: Colors.green,
-                    icon: Icons.eco_rounded,
-                    onChanged: _onGreenChanged,
-                  ),
-                  const SizedBox(height: 12),
-                  ColorValueChanger(
-                    label: 'Blue',
-                    value: _blue,
-                    color: Colors.blue,
-                    icon: Icons.water_drop_rounded,
-                    onChanged: _onBlueChanged,
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: _randomizeColor,
-                          icon: const Icon(Icons.auto_awesome_rounded),
-                          label: const Text('Surprise me'),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _changeColor(
+                          red: 128,
+                          green: 128,
+                          blue: 128,
                         ),
+                        icon: const Icon(Icons.restart_alt_rounded),
+                        label: const Text('Reset'),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => _changeColor(
-                            red: 128,
-                            green: 128,
-                            blue: 128,
-                          ),
-                          icon: const Icon(Icons.restart_alt_rounded),
-                          label: const Text('Reset'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
+                    ),
+                  ],
+                ),
+                if (showPresets) ...[
+                  SizedBox(height: compact ? 8 : 14),
                   Wrap(
                     alignment: WrapAlignment.center,
-                    spacing: 10,
-                    runSpacing: 10,
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
                       _PresetSwatch(
                         label: 'Coral',
@@ -219,9 +215,49 @@ class _ColorMixerScreenState extends State<ColorMixerScreen> {
                     ],
                   ),
                 ],
+              ],
+            );
+
+            return Padding(
+              padding: EdgeInsets.all(compact ? 12 : 20),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Mix your own digital paint',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              color: const Color(0xFF152238),
+                              fontWeight: FontWeight.w900,
+                            ),
+                      ),
+                      SizedBox(height: compact ? 8 : 16),
+                      Expanded(
+                        child: isWide
+                            ? Row(
+                                children: [
+                                  Expanded(child: preview),
+                                  const SizedBox(width: 22),
+                                  Expanded(child: controls),
+                                ],
+                              )
+                            : Column(
+                                children: [
+                                  Flexible(flex: 4, child: preview),
+                                  SizedBox(height: compact ? 8 : 14),
+                                  Flexible(flex: 6, child: controls),
+                                ],
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
@@ -232,17 +268,19 @@ class _InfoStrip extends StatelessWidget {
   final Color color;
   final String hexCode;
   final String contrastMessage;
+  final bool compact;
 
   const _InfoStrip({
     required this.color,
     required this.hexCode,
     required this.contrastMessage,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(compact ? 10 : 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(8),
@@ -251,8 +289,8 @@ class _InfoStrip extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 46,
-            height: 46,
+            width: compact ? 36 : 46,
+            height: compact ? 36 : 46,
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(8),
@@ -266,10 +304,10 @@ class _InfoStrip extends StatelessWidget {
               children: [
                 Text(
                   hexCode,
-                  style: const TextStyle(
-                    color: Color(0xFF152238),
+                  style: TextStyle(
+                    color: const Color(0xFF152238),
                     fontFamily: 'monospace',
-                    fontSize: 18,
+                    fontSize: compact ? 15 : 18,
                     fontWeight: FontWeight.w900,
                   ),
                 ),

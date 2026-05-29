@@ -13,15 +13,11 @@ void main() {
     expect(find.text('G 128'), findsOneWidget);
     expect(find.text('B 128'), findsOneWidget);
 
-    await tester.ensureVisible(find.widgetWithText(ActionChip, 'Coral'));
+    await tester.drag(find.byType(Slider).first, const Offset(300, 0));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(ActionChip, 'Coral'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('#FF6B6B'), findsNWidgets(2));
     expect(find.text('R 255'), findsOneWidget);
-    expect(find.text('G 107'), findsOneWidget);
-    expect(find.text('B 107'), findsOneWidget);
+    expect(find.text('G 128'), findsOneWidget);
+    expect(find.text('B 128'), findsOneWidget);
   });
 }

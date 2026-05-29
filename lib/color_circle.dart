@@ -6,6 +6,8 @@ class ColorCircle extends StatelessWidget {
   final int red;
   final int green;
   final int blue;
+  final double diameter;
+  final bool showChannelPills;
 
   const ColorCircle({
     super.key,
@@ -14,6 +16,8 @@ class ColorCircle extends StatelessWidget {
     required this.red,
     required this.green,
     required this.blue,
+    this.diameter = 230,
+    this.showChannelPills = true,
   });
 
   @override
@@ -27,8 +31,8 @@ class ColorCircle extends StatelessWidget {
         AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
-          width: 230,
-          height: 230,
+          width: diameter,
+          height: diameter,
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.circle,
@@ -53,11 +57,11 @@ class ColorCircle extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               Positioned(
-                top: 34,
-                left: 48,
+                top: diameter * 0.15,
+                left: diameter * 0.21,
                 child: Container(
-                  width: 72,
-                  height: 38,
+                  width: diameter * 0.31,
+                  height: diameter * 0.17,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(40),
@@ -72,17 +76,17 @@ class ColorCircle extends StatelessWidget {
                     style: TextStyle(
                       color: textColor,
                       fontFamily: 'monospace',
-                      fontSize: 28,
+                      fontSize: diameter * 0.12,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: diameter * 0.04),
                   Text(
                     'rgb($red, $green, $blue)',
                     style: TextStyle(
                       color: textColor.withValues(alpha: 0.78),
                       fontFamily: 'monospace',
-                      fontSize: 15,
+                      fontSize: diameter * 0.065,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -91,17 +95,19 @@ class ColorCircle extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 18),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            _ColorChannelPill(label: 'R', value: red, color: Colors.red),
-            _ColorChannelPill(label: 'G', value: green, color: Colors.green),
-            _ColorChannelPill(label: 'B', value: blue, color: Colors.blue),
-          ],
-        ),
+        if (showChannelPills) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _ColorChannelPill(label: 'R', value: red, color: Colors.red),
+              _ColorChannelPill(label: 'G', value: green, color: Colors.green),
+              _ColorChannelPill(label: 'B', value: blue, color: Colors.blue),
+            ],
+          ),
+        ],
       ],
     );
   }

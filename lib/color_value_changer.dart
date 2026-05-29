@@ -6,6 +6,7 @@ class ColorValueChanger extends StatelessWidget {
   final Color color;
   final IconData icon;
   final ValueChanged<int> onChanged;
+  final bool compact;
 
   const ColorValueChanger({
     super.key,
@@ -14,12 +15,13 @@ class ColorValueChanger extends StatelessWidget {
     required this.color,
     required this.icon,
     required this.onChanged,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(compact ? 9 : 14),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.84),
         borderRadius: BorderRadius.circular(8),
@@ -28,8 +30,8 @@ class ColorValueChanger extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: compact ? 34 : 42,
+            height: compact ? 34 : 42,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(8),
@@ -46,7 +48,7 @@ class ColorValueChanger extends StatelessWidget {
                     Text(
                       label,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: compact ? 14 : 16,
                         fontWeight: FontWeight.w800,
                         color: color.darken(),
                       ),
@@ -80,9 +82,9 @@ class ColorValueChanger extends StatelessWidget {
                     inactiveTrackColor: color.withValues(alpha: 0.22),
                     thumbColor: color,
                     overlayColor: color.withValues(alpha: 0.16),
-                    trackHeight: 8,
-                    thumbShape: const RoundSliderThumbShape(
-                      enabledThumbRadius: 11,
+                    trackHeight: compact ? 6 : 8,
+                    thumbShape: RoundSliderThumbShape(
+                      enabledThumbRadius: compact ? 9 : 11,
                     ),
                   ),
                   child: Slider(
